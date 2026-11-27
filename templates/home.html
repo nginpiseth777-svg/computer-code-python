@@ -1,0 +1,553 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - Student Management System{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        position: relative;
+        overflow: hidden;
+        min-height: 380px;
+        padding: 3rem 3.5rem;
+        border: 1px solid rgba(147, 197, 253, .28);
+        border-radius: 28px;
+        background:
+            radial-gradient(34rem 20rem at 70% 0%, rgba(125, 211, 252, .45), transparent 65%),
+            radial-gradient(30rem 22rem at 100% 100%, rgba(139, 92, 246, .75), transparent 62%),
+            radial-gradient(26rem 18rem at 0% 100%, rgba(30, 64, 175, .9), transparent 66%),
+            linear-gradient(120deg, #07123d 0%, #0d2f86 50%, #3b46d8 100%);
+        box-shadow: 0 30px 70px rgba(2, 6, 30, .55), inset 0 1px 0 rgba(255,255,255,.18);
+        animation: heroEntrance .8s cubic-bezier(.2,.75,.25,1) both;
+    }
+    .hero-section::before {            /* big ring top-right like the banner */
+        content: "";
+        position: absolute;
+        width: 360px; height: 360px;
+        right: 4%; top: -250px;
+        border-radius: 50%;
+        border: 34px solid rgba(147, 197, 253, .22);
+        animation: orbitCircle 40s linear infinite;
+    }
+    .hero-section::after {             /* dot / circuit texture */
+        content: "";
+        position: absolute; inset: 0;
+        background-image: radial-gradient(rgba(186,230,253,.55) 1px, transparent 1.4px);
+        background-size: 30px 30px;
+        -webkit-mask-image: linear-gradient(90deg, transparent 35%, #000 100%);
+        mask-image: linear-gradient(90deg, transparent 35%, #000 100%);
+        opacity: .45;
+        pointer-events: none;
+    }
+    .hero-section > .row { position: relative; z-index: 2; }
+
+    .hero-icon {
+        width: 84px; height: 84px;
+        display: inline-flex; align-items: center; justify-content: center;
+        border-radius: 24px;
+        background: rgba(255,255,255,.12);
+        border: 1.5px solid rgba(186, 230, 253, .6);
+        box-shadow: 0 0 34px rgba(56, 189, 248, .6), inset 0 0 18px rgba(255,255,255,.12);
+        backdrop-filter: blur(10px);
+        animation: iconFloat 3.6s ease-in-out infinite;
+    }
+    .hero-icon img { width: 50px; height: 50px; object-fit: contain; }
+    .hero-university {
+        height: 54px;
+        display: inline-flex; align-items: center;
+        border: 1.5px solid rgba(186, 230, 253, .45);
+        border-radius: 999px;
+        background: rgba(125, 211, 252, .22);
+        color: #eaf6ff;
+        font-family: "Nunito", system-ui, sans-serif;
+        font-size: 1rem; font-weight: 800;
+        backdrop-filter: blur(10px);
+        animation: revealUp .7s .25s cubic-bezier(.2,.75,.25,1) both;
+    }
+    .hero-title {
+        font-family: "Koulen", "Kantumruy Pro", sans-serif;
+        font-weight: 400;
+        font-size: clamp(2.7rem, 6vw, 5rem);
+        line-height: 1.15;
+        letter-spacing: .5px;
+        color: rgba(8, 20, 80, .85);
+        -webkit-text-stroke: 2px #bfe6ff;
+        paint-order: stroke fill;
+        text-shadow: 0 0 14px rgba(56, 189, 248, .9), 0 0 38px rgba(56, 189, 248, .55);
+        animation: revealUp .75s .12s cubic-bezier(.2,.75,.25,1) both;
+    }
+    .hero-subtitle {
+        color: #fff;
+        font-family: "Nunito", system-ui, sans-serif;
+        font-weight: 800;
+        letter-spacing: 2.4px;
+        text-transform: uppercase;
+        text-shadow: 0 0 14px rgba(56, 189, 248, .7);
+        animation: revealUp .75s .2s cubic-bezier(.2,.75,.25,1) both;
+    }
+    .hero-welcome { color: #dbeafe; }
+
+    /* floating glass dashboard on the right */
+    .hero-visual { position: relative; height: 300px; }
+    .glass-chip {
+        position: absolute;
+        border-radius: 18px;
+        border: 1px solid rgba(186, 230, 253, .4);
+        background: rgba(255,255,255,.12);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        box-shadow: 0 16px 36px rgba(2, 6, 30, .4), inset 0 1px 0 rgba(255,255,255,.25);
+    }
+    .chip-chart { left: 0; top: 16px; width: 170px; padding: .9rem 1rem; animation: statusFloat 5.5s ease-in-out infinite; }
+    .chip-chart .bars { display: flex; align-items: flex-end; gap: 7px; height: 70px; margin-top: .4rem; }
+    .chip-chart .bars i { flex: 1; border-radius: 5px 5px 2px 2px; background: linear-gradient(180deg, #22d3ee, #6366f1); box-shadow: 0 0 10px rgba(34,211,238,.6); }
+    .chip-chart .bars i:nth-child(1){height:34%} .chip-chart .bars i:nth-child(2){height:55%}
+    .chip-chart .bars i:nth-child(3){height:44%} .chip-chart .bars i:nth-child(4){height:82%} .chip-chart .bars i:nth-child(5){height:100%}
+    .chip-ring { left: 22px; bottom: 6px; width: 120px; padding: .8rem; display: grid; place-items: center; animation: statusFloat 6.5s .8s ease-in-out infinite; }
+    .chip-ring .ring {
+        width: 62px; height: 62px; border-radius: 50%;
+        background: conic-gradient(#22d3ee 0 62%, #f59e0b 62% 80%, rgba(255,255,255,.2) 80% 100%);
+        -webkit-mask: radial-gradient(circle, transparent 44%, #000 46%);
+        mask: radial-gradient(circle, transparent 44%, #000 46%);
+        filter: drop-shadow(0 0 8px rgba(34,211,238,.7));
+    }
+    .hero-status-card {
+        position: absolute; right: 0; top: 40px;
+        width: 250px; padding: 1.25rem 1.4rem;
+        border: 1px solid rgba(186, 230, 253, .45);
+        border-radius: 22px;
+        background: rgba(255,255,255,.13);
+        box-shadow: 0 22px 46px rgba(2, 6, 30, .45), inset 0 1px 0 rgba(255,255,255,.3), 0 0 40px rgba(56,189,248,.25);
+        backdrop-filter: blur(14px);
+        animation: statusFloat 4.5s ease-in-out infinite;
+    }
+    .hero-status-card .online-badge {
+        border: 1.5px solid rgba(74, 222, 128, .9);
+        background: rgba(34, 197, 94, .2);
+        color: #86efac; font-size: .78rem; font-weight: 800;
+        box-shadow: 0 0 16px rgba(74,222,128,.45);
+    }
+    .hero-status-card .big-number {
+        font-family: "Nunito", system-ui, sans-serif;
+        font-size: 2.6rem; font-weight: 800; line-height: 1;
+        color: #22d3ee;
+        text-shadow: 0 0 18px rgba(34, 211, 238, .85);
+    }
+
+    /* metric cards */
+    .metric-card { position: relative; transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+    .metric-card:hover { transform: translateY(-6px); border-color: rgba(125, 211, 252, .7) !important; box-shadow: 0 26px 56px rgba(2,6,30,.5), 0 0 34px rgba(56,189,248,.28); }
+    .metric-card .card-body { padding: 1.35rem 1.35rem 1rem; }
+    .metric-card .card-footer { border: 0 !important; background: transparent !important; padding: 0 1.35rem 1.35rem; }
+    .metric-icon {
+        width: 56px; height: 56px;
+        display: inline-flex; align-items: center; justify-content: center;
+        border-radius: 18px; font-size: 1.5rem;
+        background: rgba(255,255,255,.12);
+        border: 1px solid rgba(186,230,253,.4);
+        box-shadow: 0 0 20px rgba(56,189,248,.3);
+    }
+    .metric-number { font-family: "Nunito", system-ui, sans-serif; font-size: 2.6rem; line-height: 1; font-weight: 800; text-shadow: 0 0 18px currentColor; }
+
+    .account-panel {
+        border: 1px solid var(--bb-line);
+        border-radius: 28px;
+        background: rgba(255,255,255,.06);
+        box-shadow: 0 26px 60px rgba(2, 6, 30, .45), inset 0 1px 0 rgba(255,255,255,.12);
+        backdrop-filter: blur(14px);
+    }
+    .account-panel .card { transition: transform .22s ease, box-shadow .22s ease; }
+    .account-panel .card:hover { transform: translateY(-5px); box-shadow: 0 24px 46px rgba(2,6,30,.55) !important; }
+    .credentials-box { border: 1px solid var(--bb-line) !important; background: rgba(4, 12, 48, .5) !important; }
+    .credentials-box code { background: transparent; color: #7dd3fc !important; }
+    .copy-btn { white-space: nowrap; border-radius: 8px; }
+    .info-card ol li { margin-bottom: .45rem; color: #dbe8ff; }
+    .info-card ol li::marker { color: var(--bb-cyan); font-weight: 700; }
+
+    .reveal-card { opacity: 0; transform: translateY(24px); transition: opacity .65s ease, transform .65s cubic-bezier(.2,.75,.25,1); }
+    .reveal-card.is-visible { opacity: 1; transform: translateY(0); }
+
+
+    /* ===== hero motion ===== */
+    .hero-title { animation: revealUp .75s .12s cubic-bezier(.2,.75,.25,1) both, neonPulse 3.6s 1s ease-in-out infinite alternate; }
+    @keyframes neonPulse {
+        from { text-shadow: 0 0 10px rgba(56,189,248,.7), 0 0 26px rgba(56,189,248,.4); }
+        to   { text-shadow: 0 0 18px rgba(125,211,252,1), 0 0 52px rgba(56,189,248,.8), 0 0 80px rgba(99,102,241,.5); }
+    }
+    .hero-section .sheen {
+        position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; border-radius: inherit;
+    }
+    .hero-section .sheen::before {
+        content: ""; position: absolute; top: -20%; left: -40%; width: 30%; height: 140%;
+        background: linear-gradient(100deg, transparent, rgba(255,255,255,.14), transparent);
+        transform: skewX(-18deg); animation: sheenSweep 7s 1.2s ease-in-out infinite;
+    }
+    @keyframes sheenSweep { 0% { left: -40%; } 45%, 100% { left: 140%; } }
+    .hero-section::after { animation: dotsDrift 18s linear infinite; }
+    @keyframes dotsDrift { to { background-position: 30px 30px; } }
+    .hero-icon::after {
+        content: ""; position: absolute; inset: -6px; border-radius: 28px;
+        border: 2px solid rgba(125,211,252,.55); animation: ringPing 2.8s ease-out infinite;
+    }
+    .hero-icon { position: relative; }
+    @keyframes ringPing { from { transform: scale(.92); opacity: .9; } to { transform: scale(1.35); opacity: 0; } }
+    .hero-subtitle { background: linear-gradient(90deg, #fff 0%, #a5f3fc 40%, #fff 80%); background-size: 200% 100%;
+        -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+        animation: revealUp .75s .2s cubic-bezier(.2,.75,.25,1) both, textShine 5s linear infinite; text-shadow: none; }
+    @keyframes textShine { to { background-position: -200% 0; } }
+
+    .chip-chart .bars i { transform-origin: bottom; animation: barGrow 1.1s cubic-bezier(.2,.75,.25,1) both, barBreath 3.2s 1.4s ease-in-out infinite alternate; }
+    .chip-chart .bars i:nth-child(2) { animation-delay: .1s, 1.5s; } .chip-chart .bars i:nth-child(3) { animation-delay: .2s, 1.7s; }
+    .chip-chart .bars i:nth-child(4) { animation-delay: .3s, 1.9s; } .chip-chart .bars i:nth-child(5) { animation-delay: .4s, 2.1s; }
+    @keyframes barGrow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+    @keyframes barBreath { from { transform: scaleY(1); } to { transform: scaleY(.78); } }
+    .chip-ring .ring { animation: ringSpin 7s linear infinite; }
+    @keyframes ringSpin { to { transform: rotate(360deg); } }
+    .hero-status-card .online-badge { animation: onlineGlow 2s ease-in-out infinite; }
+    @keyframes onlineGlow { 0%,100% { box-shadow: 0 0 8px rgba(74,222,128,.3); } 50% { box-shadow: 0 0 24px rgba(74,222,128,.9); } }
+    .spark { display: inline-block; animation: sparkle 2.4s ease-in-out infinite; }
+    @keyframes sparkle { 0%,100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.35) rotate(20deg); } }
+
+    /* floating particles inside hero */
+    .particles { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; border-radius: inherit; }
+    .particles i { position: absolute; bottom: -12px; width: 6px; height: 6px; border-radius: 50%;
+        background: #bae6fd; box-shadow: 0 0 10px #38bdf8; opacity: 0; animation: floatUp 9s linear infinite; }
+    .particles i:nth-child(1) { left: 8%;  animation-delay: 0s;   animation-duration: 8s; }
+    .particles i:nth-child(2) { left: 22%; animation-delay: 2s;   animation-duration: 11s; width: 4px; height: 4px; }
+    .particles i:nth-child(3) { left: 41%; animation-delay: 4s;   animation-duration: 9s; }
+    .particles i:nth-child(4) { left: 58%; animation-delay: 1s;   animation-duration: 12s; width: 8px; height: 8px; }
+    .particles i:nth-child(5) { left: 73%; animation-delay: 3s;   animation-duration: 10s; width: 4px; height: 4px; }
+    .particles i:nth-child(6) { left: 90%; animation-delay: 5.5s; animation-duration: 9s; }
+    @keyframes floatUp { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: .9; } 100% { transform: translateY(-420px); opacity: 0; } }
+
+    /* metric icons wiggle on card hover */
+    .metric-card:hover .metric-icon { animation: iconWiggle .6s ease; }
+    @keyframes iconWiggle { 0%,100% { transform: rotate(0) scale(1); } 30% { transform: rotate(-12deg) scale(1.15); } 60% { transform: rotate(10deg) scale(1.15); } }
+    .metric-card:nth-child(1) { transition-delay: .05s; }
+
+    @keyframes heroEntrance { from { opacity: 0; transform: translateY(18px) scale(.985); } to { opacity: 1; transform: none; } }
+    @keyframes revealUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+    @keyframes iconFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+    @keyframes statusFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+    @keyframes orbitCircle { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
+    @media (max-width: 767.98px) {
+        .hero-section { min-height: auto; padding: 2rem 1.35rem; }
+        .hero-icon { width: 66px; height: 66px; }
+        .hero-university { height: 44px; font-size: .82rem; }
+        .hero-title { -webkit-text-stroke-width: 1.5px; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero-section d-flex align-items-center">
+    <div class="sheen" aria-hidden="true"></div>
+    <div class="particles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="row align-items-center w-100 g-4">
+        <div class="col-lg-7">
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <span class="hero-icon"><img src="{% static 'images/favicon.png' %}" alt=""></span>
+                <span class="hero-university px-4">Build Bright University</span>
+            </div>
+            <h1 class="hero-title mb-2">ប្រព័ន្ធគ្រប់គ្រងនិស្សិត</h1>
+            <p class="hero-subtitle fs-4 mb-3">Student Management System</p>
+            <p class="hero-welcome mb-0 fs-6">ស្វាគមន៍មកកាន់ប្រព័ន្ធគ្រប់គ្រងនិស្សិតដ៏ទំនើប ដោយប្រើ Django Framework។</p>
+        </div>
+        <div class="col-lg-5 d-none d-lg-block">
+            <div class="hero-visual">
+                <div class="glass-chip chip-chart" aria-hidden="true">
+                    <div class="small fw-bold text-white-50">GPA</div>
+                    <div class="bars"><i></i><i></i><i></i><i></i><i></i></div>
+                </div>
+                <div class="glass-chip chip-ring" aria-hidden="true"><div class="ring"></div></div>
+                <div class="hero-status-card">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <span class="text-white fw-bold small">ប្រព័ន្ធសកម្ម</span>
+                        <span class="online-badge badge rounded-pill px-3 py-2">● Online</span>
+                    </div>
+                    <div class="d-flex align-items-end justify-content-between">
+                        <div>
+                            <div class="small text-white-50 mb-1">ទិន្នន័យសរុប</div>
+                            <div class="big-number" data-count="{{ total_students|add:total_courses|add:total_enrollments }}">{{ total_students|add:total_courses|add:total_enrollments }}</div>
+                        </div>
+                        <span class="fs-2 spark">✨</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="row g-3 mt-3">
+    <div class="col-sm-6 col-lg-3">
+        <div class="card metric-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <p class="text-secondary mb-1">សិស្សសរុប</p>
+                        <div class="metric-number text-primary" data-count="{{ total_students }}">{{ total_students }}</div>
+                    </div>
+                    <span class="metric-icon">👥</span>
+                </div>
+            </div>
+            <div class="card-footer">
+                {% if user.is_authenticated and not user.is_staff and user.student %}
+                <a href="{% url 'students:student_detail' user.student.pk %}" class="btn btn-primary w-100">មើលប្រវត្តិរូបខ្ញុំ</a>
+                {% else %}
+                <a href="{% url 'students:student_list' %}" class="btn btn-primary w-100">មើលលម្អិត</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+        <div class="card metric-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <p class="text-secondary mb-1">វគ្គសរុប</p>
+                        <div class="metric-number text-success" data-count="{{ total_courses }}">{{ total_courses }}</div>
+                    </div>
+                    <span class="metric-icon">📖</span>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'courses:course_list' %}" class="btn btn-success w-100">មើលវគ្គ</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+        <div class="card metric-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <p class="text-secondary mb-1">ការចុះឈ្មោះ</p>
+                        <div class="metric-number text-info" data-count="{{ total_enrollments }}">{{ total_enrollments }}</div>
+                    </div>
+                    <span class="metric-icon">✍️</span>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'enrollments:enrollment_list' %}" class="btn btn-info text-white w-100">មើលការចុះឈ្មោះ</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-lg-3">
+        <div class="card metric-card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div>
+                        <p class="text-secondary mb-1">ផ្ទាំងគ្រប់គ្រង</p>
+                        <div class="metric-number text-warning">Admin</div>
+                    </div>
+                    <span class="metric-icon">⚙️</span>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="/admin/" class="btn btn-warning w-100">បើក Admin</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Demo Test Accounts for All 3 Roles -->
+<div class="row mt-5 mb-2">
+    <div class="col-12">
+        <div class="account-panel">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap align-items-center justify-content-between mb-3 pb-2 border-bottom">
+                    <div class="d-flex align-items-center">
+                        <span class="fs-1 me-3">🔑</span>
+                        <div>
+                            <h3 class="mb-1 fw-bold text-white">គណនីសាកល្បងតាមតួនាទីទាំង ៣ (Demo Test Accounts for All 3 Roles)</h3>
+                            <p class="text-muted mb-0 small">
+                                សាកល្បងសិទ្ធិប្រើប្រាស់ និងប្រព័ន្ធការពារសុវត្ថិភាព (Role-Based Access Control) រវាង Admin, Teacher, និង Student:
+                            </p>
+                        </div>
+                    </div>
+                    <span class="badge bg-primary px-3 py-2 mt-2 mt-md-0">BBU RBAC System</span>
+                </div>
+
+                <div class="row g-4 pt-2">
+                    {% for acc in test_accounts %}
+                    <div class="col-lg-4 col-md-6">
+                        <div class="card h-100 shadow-sm border {{ acc.border_class }}">
+                            <div class="card-header border-0 pt-3 pb-1 d-flex justify-content-between align-items-center">
+                                <span class="fs-3">{{ acc.icon }}</span>
+                                <span class="badge {{ acc.badge_class }} py-2 px-3 fw-semibold">{{ acc.badge }}</span>
+                            </div>
+                            <div class="card-body d-flex flex-column">
+                                <h5 class="fw-bold mb-2">{{ acc.role_title }}</h5>
+                                <p class="text-muted small mb-3">{{ acc.description }}</p>
+
+                                <div class="credentials-box p-3 rounded mb-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-2 pb-1 border-bottom">
+                                        <span class="text-secondary small fw-bold">Username:</span>
+                                        <div class="d-flex align-items-center">
+                                            <code class="fs-6 fw-bold text-dark me-2">{{ acc.username }}</code>
+                                            <button type="button" class="copy-btn btn btn-outline-secondary btn-sm py-0 px-2" onclick="copyToClipboard('{{ acc.username }}', this)" title="Copy username">📋 Copy</button>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="text-secondary small fw-bold">Password:</span>
+                                        <div class="d-flex align-items-center">
+                                            <code class="fs-6 fw-bold text-dark me-2">{{ acc.password }}</code>
+                                            <button type="button" class="copy-btn btn btn-outline-secondary btn-sm py-0 px-2" onclick="copyToClipboard('{{ acc.password }}', this)" title="Copy password">📋 Copy</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3 flex-grow-1">
+                                    <strong class="small text-muted d-block mb-1">វិសាលភាពសិទ្ធិ (Access Scope):</strong>
+                                    <ul class="list-unstyled small mb-0">
+                                        {% for s in acc.scope %}
+                                        <li class="mb-1 text-secondary">
+                                            <i class="fas fa-check-circle text-success me-1"></i> {{ s }}
+                                        </li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+
+                                <div class="mt-auto pt-2">
+                                    {% if user.is_authenticated and user.username == acc.username %}
+                                    <div class="alert alert-success py-2 text-center small mb-0">
+                                        ✅ កំពុង Login ជាមួយគណនីនេះ (Active)
+                                    </div>
+                                    {% else %}
+                                    <a href="{{ acc.login_url }}" class="btn {{ acc.btn_class }} btn-sm w-100 py-2 fw-semibold">
+                                        {{ acc.button_text }} &rarr;
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mt-4">
+    <div class="col-lg-4">
+        <div class="card info-card h-100">
+            <div class="card-body p-4">
+                <h4 class="fw-bold mb-3">📊 ស្ថានភាព</h4>
+                <div class="d-flex justify-content-between align-items-center border-bottom py-3">
+                    <span class="text-secondary">សិស្សដែលសកម្ម</span>
+                    <span class="badge bg-primary rounded-pill px-3 py-2">{{ active_students }}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center py-3">
+                    <span class="text-secondary">វគ្គដែលសកម្ម</span>
+                    <span class="badge bg-success rounded-pill px-3 py-2">{{ active_courses }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-8">
+        <div class="card info-card h-100">
+            <div class="card-body p-4">
+                <h4 class="fw-bold mb-3">🎯 របៀបចាប់ផ្តើម</h4>
+                <p class="text-secondary mb-3">មគ្គុទ្ទេសក៍សម្រាប់ប្រើប្រាស់ប្រព័ន្ធគ្រប់គ្រងនិស្សិត:</p>
+                <ol class="mb-0 ps-3">
+                <li>ចូលក្នុង Admin Panel សម្រាប់ management ពេញលេញ</li>
+                <li>ឆ្លើយ Students, Courses, Enrollments pages</li>
+                <li>សាកល្បង REST API នៅលើ /api/ URL</li>
+                <li>អានឯកសារលម្អិតក្នុងថត lessons/ (INSTRUCTIONS_KH.md) សម្រាប់ព័ត៌មានបន្ថែម</li>
+                <li>ធ្វើលំហាត់ក្នុងថត lessons/ (PRACTICE_EXERCISES_KH.md) ដើម្បីរៀនអនុវត្តជាក់ស្តែង</li>
+            </ol>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card info-card">
+            <div class="card-body p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <h4 class="fw-bold mb-0">🔗 ឯកសារមានប្រយោជន៍</h4>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-outline-primary btn-sm" href="https://docs.djangoproject.com/" target="_blank">Django Documentation</a>
+                    <a class="btn btn-outline-primary btn-sm" href="https://www.django-rest-framework.org/" target="_blank">Django REST Framework</a>
+                    <a class="btn btn-outline-primary btn-sm" href="https://getbootstrap.com/" target="_blank">Bootstrap Documentation</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function copyToClipboard(text, btn) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+            showCopiedFeedback(btn);
+        }).catch(function(err) {
+            fallbackCopy(text, btn);
+        });
+    } else {
+        fallbackCopy(text, btn);
+    }
+}
+
+function fallbackCopy(text, btn) {
+    const tempInput = document.createElement('input');
+    tempInput.value = text;
+    document.body.appendChild(tempInput);
+    tempInput.select();
+    document.execCommand('copy');
+    document.body.removeChild(tempInput);
+    showCopiedFeedback(btn);
+}
+
+function showCopiedFeedback(btn) {
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '✅ Copied!';
+    btn.classList.remove('btn-outline-secondary');
+    btn.classList.add('btn-success');
+    setTimeout(function() {
+        btn.innerHTML = originalText;
+        btn.classList.remove('btn-success');
+        btn.classList.add('btn-outline-secondary');
+    }, 1500);
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    const animatedItems = document.querySelectorAll(
+        ".metric-card, .account-panel .card, .info-card"
+    );
+
+    if (!("IntersectionObserver" in window)) {
+        animatedItems.forEach(function (item) {
+            item.classList.add("is-visible");
+        });
+        return;
+    }
+
+    animatedItems.forEach(function (item) {
+        item.classList.add("reveal-card");
+    });
+
+    const observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12, rootMargin: "0px 0px -35px" });
+
+    animatedItems.forEach(function (item) {
+        observer.observe(item);
+    });
+});
+</script>
+{% endblock %}
